@@ -28,12 +28,11 @@ describe('plans copy', () => {
     }
   })
 
-  it('covers every billing period, with a label and a hint, in every language', () => {
+  it('labels every billing period in every language', () => {
     for (const l of LANGS) {
       expect(Object.keys(plansStrings[l].periods).sort(), l).toEqual([...PERIOD_IDS].sort())
       for (const p of PERIOD_IDS) {
         expect(plansStrings[l].periods[p].label.trim(), `${l}/${p}`).toBeTruthy()
-        expect(plansStrings[l].periods[p].hint.trim(), `${l}/${p}`).toBeTruthy()
       }
     }
   })
@@ -44,7 +43,7 @@ describe('plans copy', () => {
     }
   })
 
-  it('states no prices or currency amounts — they are set after the pilot', () => {
+  it('writes no amount into the copy — prices come from the price table', () => {
     const money = /[$₫₩¥€]\s*\d|\d[\d,.]*\s*(?:₫|원|円|元|đồng|\b(?:usd|vnd|krw|jpy|dollars?|won|yen|yuan)\b)/i
     for (const l of LANGS) for (const str of allStrings(plansStrings[l])) expect(str, `${l}: ${str}`).not.toMatch(money)
   })

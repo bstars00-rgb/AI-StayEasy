@@ -117,8 +117,8 @@ describe('picking a hotel', () => {
 
   it('keeps the original start date when the real store changes plan', () => {
     window.localStorage.setItem('stayeasy-sub:a@gmail.com', JSON.stringify({ plan: 'getaway', period: 'monthly', requestedAt: '2026-01-01', startedAt: '2026-01-01' }))
-    subscription.request('a@gmail.com', 'nomad', 'annual')
-    expect(subscription.get('a@gmail.com')!.startedAt).toBe('2026-01-01')
+    subscription.request('a@gmail.com', 'getaway', 'annual')
+    expect(subscription.get('a@gmail.com')).toMatchObject({ period: 'annual', startedAt: '2026-01-01' })
   })
 
   it('refuses without a subscription, for a hotel outside the program, and never over the allowance', () => {

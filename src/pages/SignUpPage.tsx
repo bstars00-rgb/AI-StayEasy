@@ -5,6 +5,7 @@ import { guestAuth, useGuest } from '../lib/guestAuth'
 import { promptGoogle, googleEnabled } from '../lib/googleAuth'
 import { memberStrings, fill } from '../lib/memberI18n'
 import { plansStrings, PLAN_IDS, PERIOD_IDS, type PlanId, type PeriodId } from '../lib/plansI18n'
+import { isOpen } from '../lib/pricing'
 import { Logo } from '../components/Logo'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
@@ -30,7 +31,7 @@ export function pendingPlan(next: string): { plan: PlanId; period: PeriodId } | 
     const q = new URL(next, 'http://x').searchParams
     const plan = q.get('plan') as PlanId
     const period = q.get('period') as PeriodId
-    return PLAN_IDS.includes(plan) && PERIOD_IDS.includes(period) ? { plan, period } : null
+    return PLAN_IDS.includes(plan) && isOpen(plan) && PERIOD_IDS.includes(period) ? { plan, period } : null
   } catch {
     return null
   }

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { PLAN_IDS, PERIOD_IDS, type PlanId, type PeriodId } from './plansI18n'
+import { isOpen } from './pricing'
 
 /**
  * A traveler's subscription REQUEST — PROTOTYPE. There is no billing yet, so
@@ -35,9 +36,9 @@ const notify = () => listeners.forEach((l) => l())
 
 export const subscription = {
   get: (email: string): Subscription | null => read(email),
-  /** Request (or change to) a plan and period. */
+  /** Request (or change to) a plan and period. A plan that is not open yet is not recorded. */
   request(email: string, plan: PlanId, period: PeriodId): void {
-    if (typeof localStorage === 'undefined') return
+    if (typeof localStorage === 'undefined' || !isOpen(plan)) return
     const today = new Date().toISOString().slice(0, 10)
     const value: Subscription = { plan, period, requestedAt: today, startedAt: read(email)?.startedAt || today }
     try {
