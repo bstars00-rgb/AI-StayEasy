@@ -6,13 +6,15 @@ import { useDocumentMeta } from '../lib/useDocumentMeta'
 import { trackEvent } from '../lib/analytics'
 import { useGuest } from '../lib/guestAuth'
 import { subscription, useSubscription } from '../lib/subscription'
-import { memberStrings } from '../lib/memberI18n'
+import { fill, memberStrings } from '../lib/memberI18n'
+import { PLAN_OFFERS, TARGET_PERIOD, isOpen, quote, usd } from '../lib/pricing'
+import { VOUCHERS_PER_PERIOD } from '../lib/voucherWallet'
 import { PLAN_IDS, PERIOD_IDS, plansStrings, type PlanId, type PeriodId } from '../lib/plansI18n'
 
 /**
- * Traveler subscription plans — PROTOTYPE. Explains the model and takes a
- * subscription REQUEST; there is no billing and no price behind it. Requesting
- * needs an account: signed-out visitors are sent to sign-up first and come back
+ * Traveler subscription plans. Shows the prices and takes a subscription REQUEST;
+ * no payment is connected yet, so nothing is charged. Only open plans can be
+ * requested, and the one-year period is preselected. Requesting needs an account: signed-out visitors are sent to sign-up first and come back
  * here, where the request they were making is recorded and they land on My page.
  * The route is not linked from the nav unless VITE_ENABLE_BM is on, and it is
  * left out of the sitemap, like every other revenue surface.
@@ -28,7 +30,7 @@ export default function PlansPage() {
   const sub = useSubscription(guest?.email)
   const [period, setPeriod] = useState<PeriodId>(() => {
     const q = params.get('period') as PeriodId
-    return PERIOD_IDS.includes(q) ? q : sub?.period ?? 'monthly'
+    return PERIOD_IDS.includes(q) ? q : sub?.period ?? TARGET_PERIOD
   })
 
   const record = (email: string, plan: PlanId, per: PeriodId) => {
@@ -41,7 +43,7 @@ export default function PlansPage() {
   useEffect(() => {
     const plan = params.get('plan') as PlanId
     const per = params.get('period') as PeriodId
-    if (guest && PLAN_IDS.includes(plan) && PERIOD_IDS.includes(per)) record(guest.email, plan, per)
+    if (guest && PLAN_IDS.includes(plan) && isOpen(plan) && PERIOD_IDS.includes(per)) record(guest.email, plan, per)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guest?.email])
 
@@ -104,6 +106,9 @@ export default function PlansPage() {
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${period === p ? 'bg-ink-900 text-white' : 'text-ink-700 hover:bg-sand-100'}`}
               >
                 {s.periods[p].label}
+                {(quote('getaway', p)?.savePct ?? 0) > 0 && (
+                  <span className={`ml-1.5 text-xs font-bold ${period === p ? 'text-amber-300' : 'text-brand-700'}`}>-{quote('getaway', p)!.savePct}%</span>
+                )}
               </button>
             ))}
           </div>
@@ -113,26 +118,52 @@ export default function PlansPage() {
         <div className="grid gap-5 lg:grid-cols-3">
           {PLAN_IDS.map((id) => {
             const p = s.plans[id]
+            const price = quote(id, period)
+            const open = isOpen(id)
             const current = sub?.plan === id && sub.period === period
             const samePlan = sub?.plan === id
             return (
               <div key={id} className={`flex flex-col rounded-3xl bg-white p-6 shadow-card ring-1 ${samePlan ? 'ring-2 ring-brand-500' : 'ring-black/5'}`}>
-                <p className="text-sm font-semibold text-brand-700">{p.kicker}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-brand-700">{p.kicker}</p>
+                  {!open && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800 ring-1 ring-amber-200">{s.soon}</span>}
+                </div>
                 <h3 className="mt-1 text-3xl font-extrabold tracking-tight text-ink-900">{p.name}</h3>
                 <p className="mt-3 text-xs font-bold uppercase tracking-wide text-ink-700/50">{s.forWho}</p>
                 <p className="mt-0.5 text-sm text-ink-700/90">{p.forWho}</p>
-                <div className="mt-4 rounded-lg bg-sand-100 px-3 py-2 text-xs text-ink-700/80">
-                  <p className="font-semibold">{s.periods[period].label} · {s.priceTbd}</p>
-                  <p className="mt-0.5 text-ink-700/70">{s.periods[period].hint}</p>
+                <div data-testid={`price-${id}`} className={`mt-4 rounded-2xl px-4 py-3 ${price && period === TARGET_PERIOD ? 'bg-brand-50 ring-1 ring-brand-200' : 'bg-sand-100'}`}>
+                  {price ? (
+                    <>
+                      <p className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-3xl font-extrabold tracking-tight text-ink-900">{fill(s.perMonth, { price: usd(price.perMonth) })}</span>
+                        {price.savePct > 0 && <s className="text-sm text-ink-700/50">{usd(PLAN_OFFERS[id].monthly)}</s>}
+                      </p>
+                      <p className="mt-1 text-sm text-ink-700/80">
+                        {price.months === 1 ? s.billedMonthly : fill(s.billedPeriod, { price: usd(price.total), months: String(price.months) })}
+                      </p>
+                      {price.savePct > 0 && (
+                        <p className="mt-2 flex flex-wrap gap-1.5">
+                          <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-xs font-bold text-white">{fill(s.save, { pct: String(price.savePct) })}</span>
+                          {period === TARGET_PERIOD && <span className="rounded-full bg-ink-900 px-2.5 py-0.5 text-xs font-bold text-white">{s.best}</span>}
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-lg font-extrabold text-ink-700">{fill(s.soonPrice, { price: usd(PLAN_OFFERS[id].monthly) })}</p>
+                  )}
                 </div>
                 <ul className="mt-4 flex-1 space-y-2">
-                  {p.features.map((f) => (
+                  {[fill(s.perkLine, { n: String(VOUCHERS_PER_PERIOD[id]) }), ...p.features].map((f) => (
                     <li key={f} className="flex items-start gap-2 text-sm text-ink-800">
                       <span aria-hidden className="mt-0.5 text-brand-600">✓</span> {f}
                     </li>
                   ))}
                 </ul>
-                {current ? (
+                {!open ? (
+                  <button type="button" disabled className="mt-6 cursor-not-allowed rounded-full bg-sand-100 px-5 py-3 text-sm font-bold text-ink-700/50">
+                    {s.soonButton}
+                  </button>
+                ) : current ? (
                   <Link
                     to="/account#subscription"
                     className="mt-6 rounded-full bg-brand-50 px-5 py-3 text-center text-sm font-bold text-brand-700 ring-1 ring-brand-200"
@@ -169,7 +200,7 @@ export default function PlansPage() {
               </tr>
             </thead>
             <tbody>
-              {s.rows.map((r, i) => (
+              {[{ label: s.perkRow.label, values: PLAN_IDS.map((id) => fill(s.perkRow.value, { n: String(VOUCHERS_PER_PERIOD[id]) })) }, ...s.rows].map((r, i) => (
                 <tr key={r.label} className={i % 2 ? 'bg-sand-50/40' : ''}>
                   <td className="p-4 font-semibold text-ink-900">{r.label}</td>
                   {r.values.map((v, j) => (

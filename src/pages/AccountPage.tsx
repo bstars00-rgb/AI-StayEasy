@@ -4,6 +4,7 @@ import { useLang, useT } from '../i18n'
 import { accountStrings } from '../lib/accountI18n'
 import { memberStrings, fill } from '../lib/memberI18n'
 import { plansStrings } from '../lib/plansI18n'
+import { isOpen, quote, usd } from '../lib/pricing'
 import { guestAuth, useGuest } from '../lib/guestAuth'
 import { subscription, useSubscription } from '../lib/subscription'
 import { useWishlist } from '../lib/wishlist'
@@ -39,6 +40,7 @@ export default function AccountPage() {
 
   const planName = sub ? ps.plans[sub.plan].name : ''
   const periodLabel = sub ? ps.periods[sub.period].label : ''
+  const price = sub ? quote(sub.plan, sub.period) : null
   const justSubscribed = params.get('subscribed') === '1' && !!sub && !cancelled
 
   const cancelSub = () => {
@@ -100,7 +102,13 @@ export default function AccountPage() {
                 <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800 ring-1 ring-amber-200">{m.subStatus}</span>
               </div>
               <p className="mt-1 text-sm text-ink-700/80">{ps.plans[sub.plan].kicker}</p>
-              <p className="mt-3 text-xs text-ink-700/65">{m.subRequested} {sub.requestedAt} · {ps.periods[sub.period].hint}</p>
+              {price && (
+                <p data-testid="sub-price" className="mt-2 text-sm font-semibold text-ink-900">
+                  {fill(ps.perMonth, { price: usd(price.perMonth) })} · {price.months === 1 ? ps.billedMonthly : fill(ps.billedPeriod, { price: usd(price.total), months: String(price.months) })}
+                </p>
+              )}
+              {!isOpen(sub.plan) && <p className="mt-2 text-xs font-bold text-amber-800">{ps.soon}</p>}
+              <p className="mt-3 text-xs text-ink-700/65">{m.subRequested} {sub.requestedAt}</p>
               <p className="mt-2 rounded-xl bg-sand-50 px-3 py-2 text-xs text-ink-700/80 ring-1 ring-black/5">{m.subStatusNote}</p>
 
               {askCancel ? (

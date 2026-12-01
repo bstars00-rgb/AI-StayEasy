@@ -56,7 +56,8 @@ describe('sign-up redirect safety', () => {
   })
 
   it('reads the pending plan out of the return path, and rejects anything else', () => {
-    expect(pendingPlan('/plans?plan=voyager&period=semiannual')).toEqual({ plan: 'voyager', period: 'semiannual' })
+    expect(pendingPlan('/plans?plan=getaway&period=semiannual')).toEqual({ plan: 'getaway', period: 'semiannual' })
+    expect(pendingPlan('/plans?plan=voyager&period=semiannual')).toBeNull() // not open yet
     expect(pendingPlan('/plans?plan=gold&period=annual')).toBeNull()
     expect(pendingPlan('/plans?plan=nomad')).toBeNull()
     expect(pendingPlan('/account')).toBeNull()
@@ -68,16 +69,16 @@ describe('subscription store', () => {
 
   it('keeps each member’s request separate and case-insensitive on the email', () => {
     subscription.request('Ann@Gmail.com', 'getaway', 'monthly')
-    subscription.request('bob@gmail.com', 'nomad', 'annual')
+    subscription.request('bob@gmail.com', 'getaway', 'annual')
     expect(subscription.get('ann@gmail.com')).toMatchObject({ plan: 'getaway', period: 'monthly' })
-    expect(subscription.get('bob@gmail.com')).toMatchObject({ plan: 'nomad', period: 'annual' })
+    expect(subscription.get('bob@gmail.com')).toMatchObject({ plan: 'getaway', period: 'annual' })
     expect(subscription.get('carol@gmail.com')).toBeNull()
   })
 
   it('replaces a request when the member changes plan or period, and cancels cleanly', () => {
     subscription.request('ann@gmail.com', 'getaway', 'monthly')
-    subscription.request('ann@gmail.com', 'voyager', 'semiannual')
-    expect(subscription.get('ann@gmail.com')).toMatchObject({ plan: 'voyager', period: 'semiannual' })
+    subscription.request('ann@gmail.com', 'getaway', 'semiannual')
+    expect(subscription.get('ann@gmail.com')).toMatchObject({ plan: 'getaway', period: 'semiannual' })
     subscription.cancel('ann@gmail.com')
     expect(subscription.get('ann@gmail.com')).toBeNull()
   })
@@ -92,10 +93,10 @@ describe('subscription store', () => {
   it('notifies listeners so the page updates when the request changes', () => {
     let calls = 0
     const off = subscription.subscribe(() => calls++)
-    subscription.request('ann@gmail.com', 'nomad', 'monthly')
+    subscription.request('ann@gmail.com', 'getaway', 'monthly')
     subscription.cancel('ann@gmail.com')
     off()
-    subscription.request('ann@gmail.com', 'nomad', 'monthly')
+    subscription.request('ann@gmail.com', 'getaway', 'monthly')
     expect(calls).toBe(2)
   })
 })

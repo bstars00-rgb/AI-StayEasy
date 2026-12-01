@@ -1,18 +1,14 @@
 import type { Lang } from '../i18n'
 
 /**
- * Traveler subscription plans — PROTOTYPE copy. Three plans sized by how often
- * someone travels (Netflix-style ladder). Deliberately contains no prices or
- * usage numbers: those are set after a pilot, and a test pins that.
+ * Traveler subscription plans — copy. Three plans sized by how often someone travels
+ * (Netflix-style ladder). No amount or voucher count is written here: prices come from
+ * pricing.ts and voucher counts from the wallet, filled into {price} and {n}; a test pins that.
  */
 export type PlanId = 'getaway' | 'voyager' | 'nomad'
 export const PLAN_IDS: PlanId[] = ['getaway', 'voyager', 'nomad']
 
-/**
- * Billing period. The monthly price is highest on the 1-month plan and lower at
- * 6 months and lowest at 1 year; the copy states that ORDER only — no amounts
- * and no discount percentages exist yet (they are set after the pilot).
- */
+/** Billing period: the cost per month is highest on 1 month, lower at 6 months and lowest at 1 year. */
 export type PeriodId = 'monthly' | 'semiannual' | 'annual'
 export const PERIOD_IDS: PeriodId[] = ['monthly', 'semiannual', 'annual']
 
@@ -38,10 +34,24 @@ export interface PlansStrings {
   explain: { t: string; d: string }[]
   periodTitle: string
   periodNote: string
-  periods: Record<PeriodId, { label: string; hint: string }>
+  periods: Record<PeriodId, { label: string }>
   plansTitle: string
   forWho: string
-  priceTbd: string
+  /** "{price}" a month. */
+  perMonth: string
+  billedMonthly: string
+  /** "{price}" for "{months}" months. */
+  billedPeriod: string
+  /** "{pct}" percent saved against paying monthly. */
+  save: string
+  best: string
+  /** Tag on a plan that is not open yet, with its planned monthly "{price}". */
+  soon: string
+  soonPrice: string
+  soonButton: string
+  /** The voucher line at the top of each plan, "{n}" vouchers. */
+  perkLine: string
+  perkRow: { label: string; value: string }
   plans: Record<PlanId, PlanCopy>
   interest: string
   interestDone: string
@@ -50,6 +60,7 @@ export interface PlansStrings {
   interestNote: string
   compareTitle: string
   colFeature: string
+  /** Tool rows of the comparison table; the voucher row above them is built from perkRow. */
   rows: { label: string; values: [string, string, string] }[]
   faqTitle: string
   faq: { q: string; a: string }[]
@@ -63,28 +74,37 @@ export const plansStrings: Record<Lang, PlansStrings> = {
     nav: 'Plans',
     detailLink: 'See subscription plans',
     metaTitle: 'Subscription plans preview — StayEasy',
-    metaDesc: 'A preview of StayEasy’s three subscription plans, Getaway, Voyager and Nomad, built around how often you travel.',
-    eyebrow: 'Plans preview',
+    metaDesc: 'StayEasy’s subscription plans: Getaway is open, Voyager and Nomad are coming. Members receive hotel perk vouchers and book on the hotel’s own site.',
+    eyebrow: 'Membership plans',
     title: 'How often do you travel?\nPick the plan that fits.',
-    subtitle: 'Joining is free. Finding hotels and going to their official sites stays free. As you travel more, we’re preparing three plans with more tools.',
-    previewTitle: 'This is a preview before launch',
-    previewText: 'We don’t take payments yet. Prices and usage limits will be set after a pilot, and the features below will open in stages.',
+    subtitle: 'Joining is free. Subscribers also receive hotel perk vouchers, and still book on the hotel’s own site. Getaway is open now; Voyager and Nomad come later.',
+    previewTitle: 'Payment is not connected yet',
+    previewText: 'These are our prices. For now we only take your request and charge nothing. We are recruiting partner hotels, so perk vouchers open as hotels join, and the tools below arrive in stages.',
     explainTitle: 'How the plans work',
     explain: [
-      { t: 'Joining is free', d: 'Sign up and the member-only vouchers hotels offer are unlocked. Choosing a hotel and going to its official site is free whether or not you subscribe.' },
-      { t: 'You pay only for tools', d: 'The fee covers StayEasy tools such as AI recommendations, translated hotel inquiries and shared wishlists. It is not a charge for hotel perks.' },
+      { t: 'Joining is free', d: 'Sign up and you can request a plan. Choosing a hotel and going to its official site is free whether or not you subscribe.' },
+      { t: 'Subscribers get perk vouchers', d: 'Every 30 days a subscriber receives vouchers for perks at partner hotels. The fee covers those vouchers and StayEasy tools such as AI recommendations and translated inquiries.' },
       { t: 'You book on the hotel’s own site', d: 'Booking and payment always happen on the hotel’s official website. StayEasy takes no fee based on the amount or number of your bookings.' },
     ],
     periodTitle: 'Billing period',
     periodNote: 'Every period has the same features. Only how long you pay for at once changes.',
     periods: {
-      monthly: { label: '1 month', hint: 'Highest monthly cost' },
-      semiannual: { label: '6 months', hint: 'Lower monthly cost than 1 month' },
-      annual: { label: '1 year', hint: 'Lowest monthly cost' },
+      monthly: { label: '1 month' },
+      semiannual: { label: '6 months' },
+      annual: { label: '1 year' },
     },
     plansTitle: 'Three plans',
     forWho: 'Best for',
-    priceTbd: 'Price not set · shown after the pilot',
+    perMonth: '{price} a month',
+    billedMonthly: 'Paid month by month',
+    billedPeriod: '{price} for {months} months',
+    save: 'Save {pct}%',
+    best: 'Best value',
+    soon: 'Coming soon',
+    soonPrice: 'Planned price: {price} a month',
+    soonButton: 'Not open yet',
+    perkLine: 'Hotel perk vouchers: {n} every 30 days',
+    perkRow: { label: 'Hotel perk vouchers', value: '{n} every 30 days' },
     plans: {
       getaway: {
         name: 'Getaway',
@@ -108,53 +128,61 @@ export const plansStrings: Record<Lang, PlansStrings> = {
     interest: 'Subscribe',
     interestDone: 'Request received',
     change: 'Switch to this plan',
-    interestNote: 'Subscribing starts with a free account. For now we only take the request on My page and charge nothing; we’ll explain payment after launch.',
+    interestNote: 'Subscribing starts with a free account. For now we only take the request on My page and charge nothing; we’ll tell you when payment opens.',
     compareTitle: 'Compare the plans',
     colFeature: 'Feature',
     rows: [
-      { label: 'Member-only vouchers', values: ['Same as free membership', 'Early notice of new benefits', 'Expiry reminders, keep several'] },
       { label: 'AI hotel picks and itineraries', values: ['Monthly limit', 'More', 'No limit'] },
       { label: 'Hotel inquiries', values: ['Standard templates', 'Translated, prioritized', 'Save frequent phrases'] },
       { label: 'Wishlists', values: ['A few lists', 'Unlimited', 'Share with your team'] },
     ],
     faqTitle: 'Questions',
     faq: [
-      { q: 'Is the fee a booking commission?', a: 'No. Booking and payment happen on the hotel’s official website and StayEasy takes no money from bookings. The fee is for StayEasy’s tools.' },
-      { q: 'Will hotel rates be cheaper if I subscribe?', a: 'We don’t promise lower rates. Member-only vouchers from hotels unlock with free sign-up, and which perks exist varies by hotel.' },
-      { q: 'Which plan should I pick?', a: 'Start with free membership. If AI picks or inquiry translation start to run short as you search more, move to Getaway or a higher plan.' },
-      { q: 'When does it start, and what will it cost?', a: 'We’ll set prices and limits after a pilot. For now we only record interest and take no payment. Before any payment we’ll show the auto-renewal and cancellation terms.' },
-      { q: 'What changes between 1 month, 6 months and 1 year?', a: 'The features are the same; only the billing period differs. The monthly cost is highest on the 1-month plan, lower at 6 months and lowest at 1 year. Amounts are set after the pilot, and we’ll show refund and cancellation terms before any payment.' },
+      { q: 'Is the fee a booking commission?', a: 'No. Booking and payment happen on the hotel’s official website and StayEasy takes no money from bookings. The fee is for StayEasy’s perk vouchers and tools.' },
+      { q: 'Will hotel rates be cheaper if I subscribe?', a: 'We don’t promise lower rates. What a subscription gives is hotel perks; room rates are set by each hotel, and perks differ from hotel to hotel.' },
+      { q: 'Which plan can I choose?', a: 'Getaway is open now. Voyager and Nomad will open later at the prices shown.' },
+      { q: 'When can I pay?', a: 'Payment is not connected yet, so we only record your request. Before any payment we’ll show the auto-renewal and cancellation terms.' },
+      { q: 'What changes between 1 month, 6 months and 1 year?', a: 'The features are the same; only the billing period differs. A year costs the least per month. We’ll show refund and cancellation terms before any payment.' },
     ],
     endTitle: 'Start free first',
-    endText: 'Sign up and member-only vouchers unlock.',
+    endText: 'Sign up first, then request your plan.',
     endBtn: 'Join for free',
   },
   ko: {
     nav: '요금제',
     detailLink: '구독 단계 보기',
     metaTitle: '구독 요금제 미리보기 — StayEasy',
-    metaDesc: '여행 횟수에 맞춰 고르는 StayEasy 구독 3단계, Getaway·Voyager·Nomad를 미리 소개합니다.',
-    eyebrow: '구독 미리보기',
+    metaDesc: 'StayEasy 구독 요금제입니다. Getaway가 열려 있고 Voyager와 Nomad는 이후에 열립니다. 회원은 호텔 특전 바우처를 받고 호텔 공식 사이트에서 예약합니다.',
+    eyebrow: '구독 요금',
     title: '얼마나 자주 떠나세요?\n그만큼만 고르세요',
-    subtitle: '가입은 무료입니다. 호텔을 찾고 공식 사이트로 이동하는 기능은 계속 무료이고, 여행이 잦아질수록 필요한 도구를 3단계로 나눠 준비하고 있습니다.',
-    previewTitle: '출시 전 미리보기입니다',
-    previewText: '아직 결제를 받지 않습니다. 가격과 이용 횟수는 시범 운영 후에 정하고, 아래 기능도 단계적으로 열립니다.',
+    subtitle: '가입은 무료입니다. 구독하면 호텔 특전 바우처를 받고, 예약은 호텔 공식 사이트에서 합니다. 지금은 Getaway가 열려 있고 Voyager와 Nomad는 이후에 열립니다.',
+    previewTitle: '결제는 아직 연결 전입니다',
+    previewText: '요금은 아래와 같습니다. 지금은 신청만 접수하고 청구하지 않습니다. 파트너 호텔을 모집하고 있어 특전 바우처는 호텔이 참여하는 대로 열리고, 아래 도구도 단계적으로 열립니다.',
     explainTitle: '구독이 어떻게 돌아가나요',
     explain: [
-      { t: '가입은 무료', d: '회원으로 가입하면 호텔이 내놓은 회원 전용 바우처가 열립니다. 호텔을 고르고 공식 사이트로 이동하는 기능은 구독과 상관없이 무료입니다.' },
-      { t: '유료는 도구에만', d: '구독료는 AI 추천, 호텔 문의 번역, 위시리스트 공유 같은 StayEasy 도구 이용료입니다. 호텔 혜택을 파는 것이 아닙니다.' },
+      { t: '가입은 무료', d: '가입하면 구독을 신청할 수 있습니다. 호텔을 고르고 공식 사이트로 이동하는 기능은 구독과 상관없이 무료입니다.' },
+      { t: '구독하면 특전 바우처', d: '구독 회원은 30일마다 파트너 호텔의 특전 바우처를 받습니다. 구독료는 이 바우처와 AI 추천, 호텔 문의 번역 같은 StayEasy 도구 이용료입니다.' },
       { t: '예약은 호텔 공식 사이트에서', d: '예약과 결제는 늘 호텔 공식 사이트에서 이뤄집니다. StayEasy는 예약 금액이나 건수에 따라 어떤 수수료도 받지 않습니다.' },
     ],
     periodTitle: '결제 주기',
     periodNote: '어느 주기를 골라도 기능은 같고, 한 번에 결제하는 기간만 달라집니다.',
     periods: {
-      monthly: { label: '1개월', hint: '개월당 요금이 가장 높음' },
-      semiannual: { label: '6개월', hint: '1개월보다 개월당 요금이 낮음' },
-      annual: { label: '1년', hint: '개월당 요금이 가장 낮음' },
+      monthly: { label: '1개월' },
+      semiannual: { label: '6개월' },
+      annual: { label: '1년' },
     },
     plansTitle: '3단계',
     forWho: '이런 분께',
-    priceTbd: '가격 미정 · 시범 운영 후 공개',
+    perMonth: '월 {price}',
+    billedMonthly: '매달 결제',
+    billedPeriod: '{months}개월에 {price}',
+    save: '{pct}% 할인',
+    best: '가장 저렴',
+    soon: '출시 예정',
+    soonPrice: '예정 요금 월 {price}',
+    soonButton: '아직 열리지 않았어요',
+    perkLine: '30일마다 호텔 특전 바우처 {n}장',
+    perkRow: { label: '호텔 특전 바우처', value: '30일마다 {n}장' },
     plans: {
       getaway: {
         name: 'Getaway',
@@ -178,53 +206,61 @@ export const plansStrings: Record<Lang, PlansStrings> = {
     interest: '구독 신청하기',
     interestDone: '신청 접수됨',
     change: '이 단계로 변경',
-    interestNote: '구독은 무료 회원가입부터 시작해요. 지금은 신청만 접수하고 요금은 청구하지 않으며, 결제는 정식 출시 후에 안내해 드려요.',
+    interestNote: '구독은 무료 회원가입부터 시작해요. 지금은 신청만 접수하고 요금은 청구하지 않으며, 결제가 열리면 안내해 드려요.',
     compareTitle: '단계별 비교',
     colFeature: '기능',
     rows: [
-      { label: '회원 전용 바우처', values: ['무료 회원과 같음', '새 혜택 먼저 알림', '만료 알림, 여러 개 보관'] },
       { label: 'AI 호텔 추천·일정', values: ['월 횟수 제한', '더 많이', '제한 없음'] },
       { label: '호텔 문의', values: ['기본 문구', '다국어 번역 우선', '자주 쓰는 문구 저장'] },
       { label: '위시리스트', values: ['몇 개', '제한 없음', '팀·동료와 공유'] },
     ],
     faqTitle: '자주 묻는 질문',
     faq: [
-      { q: '구독료가 호텔 예약 수수료인가요?', a: '아닙니다. 예약과 결제는 호텔 공식 사이트에서 이뤄지고, StayEasy는 예약에서 어떤 돈도 받지 않습니다. 구독료는 StayEasy 도구 이용료입니다.' },
-      { q: '구독하면 호텔 요금이 더 싸지나요?', a: '요금이 낮아진다고 약속하지 않습니다. 호텔이 내놓은 회원 전용 바우처는 무료 가입만으로 열리고, 어떤 혜택이 있는지는 호텔마다 다릅니다.' },
-      { q: '어떤 단계가 맞는지 모르겠어요', a: '무료 회원으로 먼저 써 보세요. 검색이 늘어 AI 추천이나 문의 번역이 모자라다고 느껴지면 Getaway나 그 위 단계를 고르시면 됩니다.' },
-      { q: '언제 시작하고 가격은 얼마인가요?', a: '시범 운영을 거쳐 가격과 이용 횟수를 정합니다. 지금은 관심 등록만 받고 결제는 받지 않습니다. 결제 전에 자동 갱신과 해지 조건을 먼저 보여 드리겠습니다.' },
-      { q: '1개월, 6개월, 1년은 무엇이 다른가요?', a: '기능은 같고 결제 주기만 다릅니다. 개월당 요금은 1개월이 가장 높고 6개월, 1년 순으로 낮아집니다. 금액은 시범 운영 후에 정하며, 결제 전에 환불과 해지 조건을 먼저 보여 드리겠습니다.' },
+      { q: '구독료가 호텔 예약 수수료인가요?', a: '아닙니다. 예약과 결제는 호텔 공식 사이트에서 이뤄지고, StayEasy는 예약에서 어떤 돈도 받지 않습니다. 구독료는 StayEasy 특전 바우처와 도구 이용료입니다.' },
+      { q: '구독하면 호텔 요금이 더 싸지나요?', a: '요금이 낮아진다고 약속하지 않습니다. 구독으로 받는 것은 호텔 특전이고, 객실 요금은 호텔이 정합니다. 특전의 내용은 호텔마다 다릅니다.' },
+      { q: '어떤 단계를 고를 수 있나요?', a: '지금은 Getaway가 열려 있습니다. Voyager와 Nomad는 표시된 요금으로 이후에 열립니다.' },
+      { q: '결제는 언제부터 하나요?', a: '아직 결제를 연결하지 않아 신청만 기록합니다. 결제를 시작하기 전에 자동 갱신과 해지 조건을 먼저 보여 드리겠습니다.' },
+      { q: '1개월, 6개월, 1년은 무엇이 다른가요?', a: '기능은 같고 결제 기간만 다릅니다. 개월당 요금은 1년이 가장 저렴합니다. 결제 전에 환불과 해지 조건을 먼저 보여 드리겠습니다.' },
     ],
     endTitle: '먼저 무료로 시작해 보세요',
-    endText: '가입하면 회원 전용 바우처가 열립니다.',
+    endText: '가입한 다음 구독을 신청하세요.',
     endBtn: '무료로 가입하기',
   },
   ja: {
     nav: 'プラン',
     detailLink: 'プランを見る',
     metaTitle: '購読プランのプレビュー — StayEasy',
-    metaDesc: '旅行の頻度に合わせて選ぶStayEasyの3つの購読プラン、Getaway・Voyager・Nomadの紹介です。',
-    eyebrow: 'プランのプレビュー',
+    metaDesc: 'StayEasyの購読プランです。Getawayは受付中、VoyagerとNomadは今後公開します。会員はホテル特典バウチャーを受け取り、ホテル公式サイトで予約します。',
+    eyebrow: '購読料金',
     title: 'どのくらい旅行しますか?\n頻度に合わせて選べます',
-    subtitle: '登録は無料です。ホテルを探して公式サイトへ進む機能はこれからも無料で、旅行が増えるほど必要になるツールを3段階に分けて準備しています。',
-    previewTitle: '公開前のプレビューです',
-    previewText: 'まだお支払いは受け付けていません。料金と利用回数は試験運用のあとで決め、下の機能も段階的に開放します。',
+    subtitle: '登録は無料です。購読するとホテル特典バウチャーが届き、予約はホテル公式サイトで行います。現在はGetawayを受付中で、VoyagerとNomadは今後公開します。',
+    previewTitle: 'お支払いはまだ接続していません',
+    previewText: '料金は下記のとおりです。現在は申し込みの受け付けのみで請求しません。提携ホテルを募集中のため、特典バウチャーはホテルの参加に合わせて使えるようになり、下のツールも段階的に開放します。',
     explainTitle: '購読のしくみ',
     explain: [
-      { t: '登録は無料', d: '会員登録をすると、ホテルが用意した会員限定バウチャーが使えるようになります。ホテルを選んで公式サイトへ進む機能は、購読にかかわらず無料です。' },
-      { t: '有料なのはツールだけ', d: '購読料はAIのおすすめ、ホテルへの問い合わせ翻訳、ウィッシュリスト共有といったStayEasyのツールの利用料です。ホテルの特典を売るものではありません。' },
+      { t: '登録は無料', d: '会員登録をすると購読を申し込めます。ホテルを選んで公式サイトへ進む機能は、購読にかかわらず無料です。' },
+      { t: '購読すると特典バウチャー', d: '購読会員には30日ごとに提携ホテルの特典バウチャーが届きます。購読料はこのバウチャーと、AIのおすすめや問い合わせ翻訳などのStayEasyツールの利用料です。' },
       { t: '予約はホテル公式サイトで', d: '予約と決済は常にホテルの公式サイトで行います。StayEasyは予約の金額や件数に応じた手数料を一切受け取りません。' },
     ],
     periodTitle: 'お支払い期間',
     periodNote: 'どの期間を選んでも機能は同じで、一度に支払う期間だけが変わります。',
     periods: {
-      monthly: { label: '1か月', hint: 'ひと月あたりの料金が最も高い' },
-      semiannual: { label: '6か月', hint: '1か月よりひと月あたりが安い' },
-      annual: { label: '1年', hint: 'ひと月あたりが最も安い' },
+      monthly: { label: '1か月' },
+      semiannual: { label: '6か月' },
+      annual: { label: '1年' },
     },
     plansTitle: '3つのプラン',
     forWho: 'こんな方に',
-    priceTbd: '料金は未定・試験運用後に公開',
+    perMonth: '月{price}',
+    billedMonthly: '毎月払い',
+    billedPeriod: '{months}か月で{price}',
+    save: '{pct}%お得',
+    best: '一番お得',
+    soon: '近日公開',
+    soonPrice: '予定料金 月{price}',
+    soonButton: 'まだ申し込めません',
+    perkLine: '30日ごとにホテル特典バウチャー{n}枚',
+    perkRow: { label: 'ホテル特典バウチャー', value: '30日ごとに{n}枚' },
     plans: {
       getaway: {
         name: 'Getaway',
@@ -248,53 +284,61 @@ export const plansStrings: Record<Lang, PlansStrings> = {
     interest: '購読を申し込む',
     interestDone: '申し込み済み',
     change: 'このプランに変更',
-    interestNote: '購読は無料の会員登録から始まります。現在は申し込みの受け付けのみで料金は請求せず、お支払いは正式リリース後にご案内します。',
+    interestNote: '購読は無料の会員登録から始まります。現在は申し込みの受け付けのみで料金は請求せず、決済を開始する際にご案内します。',
     compareTitle: 'プランの比較',
     colFeature: '機能',
     rows: [
-      { label: '会員限定バウチャー', values: ['無料会員と同じ', '新しい特典をいち早く通知', '期限通知・複数保管'] },
       { label: 'AIのホテルおすすめ・旅程', values: ['月の回数制限', 'より多く', '制限なし'] },
       { label: 'ホテルへの問い合わせ', values: ['定型文', '翻訳を優先', 'よく使う文を保存'] },
       { label: 'ウィッシュリスト', values: ['数件', '無制限', 'チームと共有'] },
     ],
     faqTitle: 'よくある質問',
     faq: [
-      { q: 'この料金はホテル予約の手数料ですか?', a: 'いいえ。予約と決済はホテルの公式サイトで行われ、StayEasyは予約からお金を受け取りません。料金はStayEasyのツールの利用料です。' },
-      { q: '購読するとホテルの料金は安くなりますか?', a: '料金が下がるとはお約束しません。ホテルが用意した会員限定バウチャーは無料登録だけで使え、どんな特典があるかはホテルごとに異なります。' },
-      { q: 'どのプランを選べばいいですか?', a: 'まず無料会員でお試しください。検索が増えてAIのおすすめや問い合わせ翻訳が足りなくなったら、Getawayかその上のプランをお選びください。' },
-      { q: 'いつ始まり、料金はいくらですか?', a: '試験運用を経て料金と利用回数を決めます。今は関心の登録だけを受け付けており、お支払いはありません。お支払い前に自動更新と解約の条件を先にお見せします。' },
-      { q: '1か月・6か月・1年は何が違いますか?', a: '機能は同じで、お支払い期間だけが異なります。ひと月あたりの料金は1か月が最も高く、6か月、1年の順に安くなります。金額は試験運用後に決め、お支払い前に返金と解約の条件を先にお見せします。' },
+      { q: 'この料金はホテル予約の手数料ですか?', a: 'いいえ。予約と決済はホテルの公式サイトで行われ、StayEasyは予約からお金を受け取りません。料金はStayEasyの特典バウチャーとツールの利用料です。' },
+      { q: '購読するとホテルの料金は安くなりますか?', a: '料金が下がるとはお約束しません。購読で届くのはホテルの特典で、客室料金はホテルが決めます。特典の内容はホテルごとに異なります。' },
+      { q: 'どのプランを選べますか?', a: '現在はGetawayを受付中です。VoyagerとNomadは表示の料金で今後公開します。' },
+      { q: '支払いはいつからですか?', a: '決済はまだ接続していないため、申し込みのみ記録します。お支払いの開始前に、自動更新と解約の条件を先にお見せします。' },
+      { q: '1か月・6か月・1年は何が違いますか?', a: '機能は同じで、お支払い期間だけが異なります。ひと月あたりは1年が最も安くなります。お支払い前に返金と解約の条件を先にお見せします。' },
     ],
     endTitle: 'まずは無料で始めましょう',
-    endText: '登録すると会員限定バウチャーが使えます。',
+    endText: '登録してからプランをお申し込みください。',
     endBtn: '無料で登録する',
   },
   vi: {
     nav: 'Gói đăng ký',
     detailLink: 'Xem các gói đăng ký',
     metaTitle: 'Xem trước các gói đăng ký — StayEasy',
-    metaDesc: 'Giới thiệu trước ba gói đăng ký của StayEasy — Getaway, Voyager và Nomad — chọn theo mức độ bạn đi du lịch.',
-    eyebrow: 'Xem trước gói đăng ký',
+    metaDesc: 'Các gói đăng ký của StayEasy: Getaway đã mở, Voyager và Nomad sẽ mở sau. Thành viên nhận voucher ưu đãi khách sạn và đặt phòng trên website của khách sạn.',
+    eyebrow: 'Giá gói đăng ký',
     title: 'Bạn đi du lịch thường xuyên đến đâu?\nChọn gói vừa với bạn',
-    subtitle: 'Đăng ký thành viên là miễn phí. Tìm khách sạn và chuyển tới trang chính thức vẫn miễn phí. Khi bạn đi nhiều hơn, chúng tôi đang chuẩn bị ba gói với nhiều công cụ hơn.',
-    previewTitle: 'Đây là bản xem trước trước khi ra mắt',
-    previewText: 'Chúng tôi chưa nhận thanh toán. Giá và giới hạn sử dụng sẽ được định sau giai đoạn thử nghiệm, và các tính năng bên dưới sẽ mở dần theo từng giai đoạn.',
+    subtitle: 'Đăng ký thành viên là miễn phí. Khi đăng ký gói, bạn nhận voucher ưu đãi khách sạn và vẫn đặt phòng trên website của khách sạn. Hiện đã mở Getaway; Voyager và Nomad sẽ mở sau.',
+    previewTitle: 'Chưa kết nối thanh toán',
+    previewText: 'Giá như bên dưới. Hiện chúng tôi chỉ nhận yêu cầu và không thu phí. Chúng tôi đang tuyển khách sạn đối tác nên voucher ưu đãi sẽ mở khi khách sạn tham gia, còn các công cụ bên dưới mở dần.',
     explainTitle: 'Các gói hoạt động thế nào',
     explain: [
-      { t: 'Đăng ký thành viên miễn phí', d: 'Đăng ký xong, bạn mở được các voucher dành riêng cho thành viên do khách sạn cung cấp. Chọn khách sạn và chuyển tới trang chính thức luôn miễn phí, dù bạn có đăng ký gói hay không.' },
-      { t: 'Chỉ trả tiền cho công cụ', d: 'Phí gói là phí dùng các công cụ của StayEasy như gợi ý AI, dịch tin nhắn gửi khách sạn và chia sẻ danh sách yêu thích. Đó không phải khoản thu cho ưu đãi của khách sạn.' },
+      { t: 'Đăng ký thành viên miễn phí', d: 'Đăng ký tài khoản xong là bạn có thể đăng ký gói. Chọn khách sạn và chuyển tới trang chính thức luôn miễn phí, dù bạn có đăng ký gói hay không.' },
+      { t: 'Đăng ký gói để nhận voucher ưu đãi', d: 'Cứ 30 ngày, thành viên đăng ký gói nhận voucher ưu đãi tại khách sạn đối tác. Phí gói gồm các voucher này và công cụ của StayEasy như gợi ý AI, dịch tin nhắn gửi khách sạn.' },
       { t: 'Đặt phòng trên trang chính thức của khách sạn', d: 'Việc đặt phòng và thanh toán luôn diễn ra trên website chính thức của khách sạn. StayEasy không thu khoản phí nào dựa trên giá trị hay số lượng đặt phòng của bạn.' },
     ],
     periodTitle: 'Chu kỳ thanh toán',
     periodNote: 'Chọn chu kỳ nào thì tính năng cũng như nhau, chỉ khác khoảng thời gian thanh toán một lần.',
     periods: {
-      monthly: { label: '1 tháng', hint: 'Giá mỗi tháng cao nhất' },
-      semiannual: { label: '6 tháng', hint: 'Giá mỗi tháng thấp hơn gói 1 tháng' },
-      annual: { label: '1 năm', hint: 'Giá mỗi tháng thấp nhất' },
+      monthly: { label: '1 tháng' },
+      semiannual: { label: '6 tháng' },
+      annual: { label: '1 năm' },
     },
     plansTitle: 'Ba gói',
     forWho: 'Phù hợp với',
-    priceTbd: 'Chưa có giá · công bố sau thử nghiệm',
+    perMonth: '{price}/tháng',
+    billedMonthly: 'Trả từng tháng',
+    billedPeriod: '{price} cho {months} tháng',
+    save: 'Tiết kiệm {pct}%',
+    best: 'Tiết kiệm nhất',
+    soon: 'Sắp ra mắt',
+    soonPrice: 'Giá dự kiến: {price}/tháng',
+    soonButton: 'Chưa mở',
+    perkLine: 'Voucher ưu đãi khách sạn: {n} mỗi 30 ngày',
+    perkRow: { label: 'Voucher ưu đãi khách sạn', value: '{n} mỗi 30 ngày' },
     plans: {
       getaway: {
         name: 'Getaway',
@@ -318,53 +362,61 @@ export const plansStrings: Record<Lang, PlansStrings> = {
     interest: 'Đăng ký gói',
     interestDone: 'Đã nhận yêu cầu',
     change: 'Chuyển sang gói này',
-    interestNote: 'Đăng ký gói bắt đầu bằng tài khoản miễn phí. Hiện chỉ nhận yêu cầu và không thu phí; chúng tôi sẽ hướng dẫn thanh toán sau khi chính thức ra mắt.',
+    interestNote: 'Đăng ký gói bắt đầu bằng tài khoản miễn phí. Hiện chỉ nhận yêu cầu và không thu phí; chúng tôi sẽ báo khi mở thanh toán.',
     compareTitle: 'So sánh các gói',
     colFeature: 'Tính năng',
     rows: [
-      { label: 'Voucher dành riêng cho thành viên', values: ['Như thành viên miễn phí', 'Báo sớm ưu đãi mới', 'Nhắc hết hạn, lưu nhiều voucher'] },
       { label: 'Gợi ý khách sạn và lịch trình AI', values: ['Giới hạn theo tháng', 'Nhiều hơn', 'Không giới hạn'] },
       { label: 'Liên hệ khách sạn', values: ['Mẫu cơ bản', 'Dịch, ưu tiên', 'Lưu câu hay dùng'] },
       { label: 'Danh sách yêu thích', values: ['Vài danh sách', 'Không giới hạn', 'Chia sẻ với nhóm'] },
     ],
     faqTitle: 'Câu hỏi thường gặp',
     faq: [
-      { q: 'Phí gói có phải hoa hồng đặt phòng không?', a: 'Không. Đặt phòng và thanh toán diễn ra trên website chính thức của khách sạn, StayEasy không thu tiền từ việc đặt phòng. Phí gói là phí dùng công cụ của StayEasy.' },
-      { q: 'Đăng ký gói thì giá phòng có rẻ hơn không?', a: 'Chúng tôi không cam kết giá thấp hơn. Voucher dành riêng cho thành viên của khách sạn mở được chỉ với đăng ký miễn phí, và ưu đãi nào có thì tùy từng khách sạn.' },
-      { q: 'Tôi nên chọn gói nào?', a: 'Hãy bắt đầu với thành viên miễn phí. Khi bạn tìm kiếm nhiều hơn và thấy gợi ý AI hoặc dịch tin nhắn không đủ dùng, hãy chọn Getaway hoặc gói cao hơn.' },
-      { q: 'Khi nào bắt đầu và giá bao nhiêu?', a: 'Chúng tôi sẽ định giá và giới hạn sau giai đoạn thử nghiệm. Hiện chỉ ghi nhận sự quan tâm và không nhận thanh toán. Trước khi thanh toán, chúng tôi sẽ nêu rõ điều kiện tự động gia hạn và hủy gói.' },
-      { q: '1 tháng, 6 tháng và 1 năm khác nhau thế nào?', a: 'Tính năng giống nhau, chỉ khác chu kỳ thanh toán. Giá mỗi tháng cao nhất ở gói 1 tháng, thấp dần ở 6 tháng và thấp nhất ở 1 năm. Số tiền sẽ được định sau giai đoạn thử nghiệm, và chúng tôi sẽ nêu rõ điều kiện hoàn tiền và hủy gói trước khi thanh toán.' },
+      { q: 'Phí gói có phải hoa hồng đặt phòng không?', a: 'Không. Đặt phòng và thanh toán diễn ra trên website chính thức của khách sạn, StayEasy không thu tiền từ việc đặt phòng. Phí gói là phí cho voucher ưu đãi và công cụ của StayEasy.' },
+      { q: 'Đăng ký gói thì giá phòng có rẻ hơn không?', a: 'Chúng tôi không cam kết giá thấp hơn. Gói đăng ký mang đến ưu đãi của khách sạn; giá phòng do khách sạn quy định và ưu đãi tùy từng khách sạn.' },
+      { q: 'Tôi chọn được gói nào?', a: 'Hiện đã mở Getaway. Voyager và Nomad sẽ mở sau với giá đã nêu.' },
+      { q: 'Khi nào thanh toán được?', a: 'Chưa kết nối thanh toán nên chúng tôi chỉ ghi nhận yêu cầu. Trước khi thanh toán, chúng tôi sẽ nêu rõ điều kiện tự động gia hạn và hủy gói.' },
+      { q: '1 tháng, 6 tháng và 1 năm khác nhau thế nào?', a: 'Tính năng giống nhau, chỉ khác chu kỳ thanh toán. Gói 1 năm có giá mỗi tháng thấp nhất. Chúng tôi sẽ nêu rõ điều kiện hoàn tiền và hủy gói trước khi thanh toán.' },
     ],
     endTitle: 'Hãy bắt đầu miễn phí',
-    endText: 'Đăng ký xong, voucher dành riêng cho thành viên sẽ mở.',
+    endText: 'Tạo tài khoản rồi đăng ký gói.',
     endBtn: 'Đăng ký miễn phí',
   },
   zh: {
     nav: '订阅方案',
     detailLink: '查看订阅方案',
     metaTitle: '订阅方案预览 — StayEasy',
-    metaDesc: '预览StayEasy按出行频率划分的三档订阅方案：Getaway、Voyager、Nomad。',
-    eyebrow: '方案预览',
+    metaDesc: 'StayEasy订阅方案：Getaway现已开放，Voyager与Nomad稍后推出。会员可获得酒店礼遇券，并在酒店官网预订。',
+    eyebrow: '订阅价格',
     title: '您多久出行一次？\n选择适合自己的方案',
-    subtitle: '注册免费。查找酒店并前往官网的功能依旧免费。随着出行变多，我们正准备三档提供更多工具的方案。',
-    previewTitle: '这是上线前的预览',
-    previewText: '目前不收取任何款项。价格与使用次数将在试运行后确定，下列功能也会分阶段开放。',
+    subtitle: '注册免费。订阅后可获得酒店礼遇券，预订仍在酒店官网完成。目前开放Getaway，Voyager与Nomad稍后推出。',
+    previewTitle: '尚未接入付款',
+    previewText: '价格如下。目前只受理申请、不收取费用。我们正在招募合作酒店，礼遇券将随酒店加入而开放，下列工具也会分阶段开放。',
     explainTitle: '订阅是怎么运作的',
     explain: [
-      { t: '注册免费', d: '注册成为会员后，即可使用酒店提供的会员专属优惠券。挑选酒店并前往官网的功能，无论是否订阅都免费。' },
-      { t: '只为工具付费', d: '订阅费是StayEasy工具的使用费，例如AI推荐、酒店咨询翻译和心愿单共享，并不是出售酒店的优惠。' },
+      { t: '注册免费', d: '注册后即可申请订阅。挑选酒店并前往官网的功能，无论是否订阅都免费。' },
+      { t: '订阅即可获得礼遇券', d: '订阅会员每30天获得合作酒店的礼遇券。订阅费包含这些礼遇券，以及AI推荐、酒店咨询翻译等StayEasy工具。' },
       { t: '预订在酒店官网完成', d: '预订与付款始终在酒店官网进行。StayEasy不按您的预订金额或次数收取任何费用。' },
     ],
     periodTitle: '付费周期',
     periodNote: '无论选择哪个周期，功能都相同，只是一次付费的时长不同。',
     periods: {
-      monthly: { label: '1个月', hint: '每月费用最高' },
-      semiannual: { label: '6个月', hint: '每月费用低于1个月' },
-      annual: { label: '1年', hint: '每月费用最低' },
+      monthly: { label: '1个月' },
+      semiannual: { label: '6个月' },
+      annual: { label: '1年' },
     },
     plansTitle: '三档方案',
     forWho: '适合',
-    priceTbd: '价格未定 · 试运行后公布',
+    perMonth: '每月{price}',
+    billedMonthly: '按月支付',
+    billedPeriod: '{months}个月 {price}',
+    save: '省{pct}%',
+    best: '最划算',
+    soon: '即将推出',
+    soonPrice: '预定价格 每月{price}',
+    soonButton: '尚未开放',
+    perkLine: '每30天 {n} 张酒店礼遇券',
+    perkRow: { label: '酒店礼遇券', value: '每30天 {n} 张' },
     plans: {
       getaway: {
         name: 'Getaway',
@@ -388,25 +440,24 @@ export const plansStrings: Record<Lang, PlansStrings> = {
     interest: '申请订阅',
     interestDone: '已申请',
     change: '改为此方案',
-    interestNote: '订阅从免费注册开始。目前只受理申请、不收取费用，付款方式将在正式上线后说明。',
+    interestNote: '订阅从免费注册开始。目前只受理申请、不收取费用，开放付款时会另行通知。',
     compareTitle: '方案对比',
     colFeature: '功能',
     rows: [
-      { label: '会员专属优惠券', values: ['与免费会员相同', '新优惠优先通知', '到期提醒，可保存多张'] },
       { label: 'AI酒店推荐与行程', values: ['每月次数有限', '更多', '不限次数'] },
       { label: '酒店咨询', values: ['基础模板', '翻译优先处理', '保存常用话术'] },
       { label: '心愿单', values: ['少量', '不限数量', '与团队共享'] },
     ],
     faqTitle: '常见问题',
     faq: [
-      { q: '订阅费是酒店预订的佣金吗？', a: '不是。预订与付款在酒店官网完成，StayEasy不从预订中收取任何款项。订阅费是StayEasy工具的使用费。' },
-      { q: '订阅后酒店房价会更便宜吗？', a: '我们不承诺房价更低。酒店提供的会员专属优惠券注册免费即可使用，具体有哪些优惠因酒店而异。' },
-      { q: '我该选哪一档？', a: '先从免费会员开始。当搜索变多、AI推荐或咨询翻译不够用时，再选Getaway或更高的方案。' },
-      { q: '什么时候开始，价格是多少？', a: '我们会在试运行后确定价格和使用次数。目前只登记意向，不收款。付款之前，我们会先说明自动续费与取消的条款。' },
-      { q: '1个月、6个月和1年有什么区别？', a: '功能相同，只是付费周期不同。每月费用以1个月最高，6个月更低，1年最低。具体金额将在试运行后确定，付款前我们会先说明退款与取消条款。' },
+      { q: '订阅费是酒店预订的佣金吗？', a: '不是。预订与付款在酒店官网完成，StayEasy不从预订中收取任何款项。订阅费是StayEasy礼遇券和工具的使用费。' },
+      { q: '订阅后酒店房价会更便宜吗？', a: '我们不承诺房价更低。订阅带来的是酒店礼遇，房价由酒店决定，礼遇内容因酒店而异。' },
+      { q: '可以选择哪个方案？', a: '目前开放Getaway。Voyager与Nomad将按所示价格稍后推出。' },
+      { q: '什么时候可以付款？', a: '付款尚未接入，目前只记录申请。开始收款之前，我们会先说明自动续费与取消的条款。' },
+      { q: '1个月、6个月和1年有什么区别？', a: '功能相同，只是付费周期不同。按月计算，1年最划算。付款前我们会先说明退款与取消条款。' },
     ],
     endTitle: '先免费开始',
-    endText: '注册后即可使用会员专属优惠券。',
+    endText: '先注册，再申请订阅。',
     endBtn: '免费注册',
   },
 }

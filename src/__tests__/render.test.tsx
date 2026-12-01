@@ -337,26 +337,55 @@ describe('hotel detail: nearby places', () => {
   })
 })
 
-describe('subscription plans preview (/plans)', () => {
-  it('shows the three plans and a prototype notice, and no nav link while BM is off', async () => {
+describe('subscription plans (/plans)', () => {
+  it('shows the three plans and says payment is not connected, with no nav link while BM is off', async () => {
     wrap('/plans')
     await waitFor(() => expect(screen.queryByTestId('route-loading')).toBeNull(), { timeout: 5000 })
     for (const name of ['Getaway', 'Voyager', 'Nomad']) {
       expect(screen.getAllByRole('heading', { name }).length).toBeGreaterThan(0)
     }
-    expect(screen.getByRole('note').textContent).toMatch(/preview before launch/i)
+    expect(screen.getByRole('note').textContent).toMatch(/payment is not connected yet/i)
     expect(screen.queryByRole('link', { name: 'Plans' })).toBeNull()
   })
 
-  it('offers 1 month, 6 months and 1 year', async () => {
+  it('preselects 1 year and prices Getaway for each period', async () => {
     wrap('/plans')
     await waitFor(() => expect(screen.queryByTestId('route-loading')).toBeNull(), { timeout: 5000 })
     const radios = screen.getAllByRole('radio')
-    expect(radios.map((r) => r.textContent)).toEqual(['1 month', '6 months', '1 year'])
-    expect(radios[0].getAttribute('aria-checked')).toBe('true')
-    expect(screen.getAllByText(/Highest monthly cost/).length).toBe(3)
-    fireEvent.click(radios[2])
-    expect(screen.getAllByText(/Lowest monthly cost/).length).toBe(3)
+    expect(radios.map((r) => r.textContent)).toEqual(['1 month', '6 months-10%', '1 year-25%'])
+    expect(radios[2].getAttribute('aria-checked')).toBe('true')
+    const price = () => screen.getByTestId('price-getaway').textContent
+    expect(price()).toContain('$3.75 a month')
+    expect(price()).toContain('$45 for 12 months')
+    expect(price()).toContain('Save 25%')
+    expect(price()).toContain('Best value')
+    fireEvent.click(radios[1])
+    expect(price()).toContain('$4.50 a month')
+    expect(price()).toContain('$27 for 6 months')
+    expect(price()).not.toContain('Best value')
+    fireEvent.click(radios[0])
+    expect(price()).toContain('$5 a month')
+    expect(price()).toContain('Paid month by month')
+    expect(price()).not.toMatch(/Save/)
+  })
+
+  it('shows Voyager and Nomad with their planned price, and does not let anyone request them', async () => {
+    wrap('/plans')
+    await waitFor(() => expect(screen.queryByTestId('route-loading')).toBeNull(), { timeout: 5000 })
+    expect(screen.getByTestId('price-voyager').textContent).toBe('Planned price: $10 a month')
+    expect(screen.getByTestId('price-nomad').textContent).toBe('Planned price: $15 a month')
+    const closed = screen.getAllByRole('button', { name: 'Not open yet' }) as HTMLButtonElement[]
+    expect(closed.map((b) => b.disabled)).toEqual([true, true])
+    expect(screen.getAllByRole('button', { name: /^subscribe$/i })).toHaveLength(1)
+  })
+
+  it('records nothing for a closed plan carried in the address', async () => {
+    guestAuth.signIn({ email: 'url@gmail.com', name: 'Url' })
+    wrap('/plans?plan=nomad&period=annual')
+    await waitFor(() => expect(screen.queryByTestId('route-loading')).toBeNull(), { timeout: 5000 })
+    expect(screen.getAllByRole('button', { name: 'Not open yet' })).toHaveLength(2)
+    expect(subscription.get('url@gmail.com')).toBeNull()
+    guestAuth.signOut()
   })
 })
 
@@ -373,9 +402,9 @@ describe('subscribing: sign up first, then My page', () => {
     wrap('/plans')
     await waitFor(() => expect(screen.queryByTestId('route-loading')).toBeNull(), { timeout: 5000 })
     fireEvent.click(screen.getAllByRole('radio')[1]) // 6 months
-    fireEvent.click(screen.getAllByRole('button', { name: /^subscribe$/i })[1]) // Voyager
+    fireEvent.click(screen.getByRole('button', { name: /^subscribe$/i })) // Getaway, the open plan
     expect(await screen.findByRole('heading', { name: /create your account/i })).toBeTruthy()
-    expect(screen.getByRole('note').textContent).toContain('Voyager · 6 months')
+    expect(screen.getByRole('note').textContent).toContain('Getaway · 6 months')
     expect(subscription.get('anyone@gmail.com')).toBeNull() // nothing is recorded before an account exists
   })
 
@@ -396,7 +425,7 @@ describe('subscribing: sign up first, then My page', () => {
 
   it('signs up with email, finishes the pending request, and lands on My page', async () => {
     reset()
-    wrap('/signup?next=' + encodeURIComponent('/plans?plan=voyager&period=annual'))
+    wrap('/signup?next=' + encodeURIComponent('/plans?plan=getaway&period=annual'))
     await waitFor(() => expect(screen.queryByTestId('route-loading')).toBeNull(), { timeout: 5000 })
     fireEvent.change(screen.getByLabelText(/^name/i), { target: { value: 'Mina' } })
     fireEvent.change(screen.getByLabelText(/^email/i), { target: { value: 'Mina@Gmail.com' } })
@@ -405,8 +434,9 @@ describe('subscribing: sign up first, then My page', () => {
 
     expect(await screen.findByRole('heading', { name: 'My page' }, { timeout: 5000 })).toBeTruthy()
     expect(guestAuth.get()?.email).toBe('mina@gmail.com')
-    expect(subscription.get('mina@gmail.com')).toMatchObject({ plan: 'voyager', period: 'annual' })
-    expect(screen.getByRole('status').textContent).toMatch(/Voyager · 1 year request was received/)
+    expect(subscription.get('mina@gmail.com')).toMatchObject({ plan: 'getaway', period: 'annual' })
+    expect(screen.getByRole('status').textContent).toMatch(/Getaway · 1 year request was received/)
+    expect(screen.getByTestId('sub-price').textContent).toBe('$3.75 a month · $45 for 12 months')
     expect(screen.getByText('Request received')).toBeTruthy()
   })
 
@@ -415,9 +445,9 @@ describe('subscribing: sign up first, then My page', () => {
     guestAuth.signIn({ email: 'jun@gmail.com', name: 'Jun' })
     wrap('/plans')
     await waitFor(() => expect(screen.queryByTestId('route-loading')).toBeNull(), { timeout: 5000 })
-    fireEvent.click(screen.getAllByRole('button', { name: /^subscribe$/i })[2]) // Nomad, 1 month
+    fireEvent.click(screen.getByRole('button', { name: /^subscribe$/i })) // nothing chosen: 1 year
     expect(await screen.findByRole('heading', { name: 'My page' }, { timeout: 5000 })).toBeTruthy()
-    expect(subscription.get('jun@gmail.com')).toMatchObject({ plan: 'nomad', period: 'monthly' })
+    expect(subscription.get('jun@gmail.com')).toMatchObject({ plan: 'getaway', period: 'annual' })
   })
 
   it('My page: shows no made-up voucher, cancels the request, and deletes the account', async () => {
@@ -437,7 +467,7 @@ describe('subscribing: sign up first, then My page', () => {
     expect(await screen.findByText(/subscription request was cancelled/i)).toBeTruthy()
     expect(subscription.get('sol@gmail.com')).toBeNull()
 
-    subscription.request('sol@gmail.com', 'nomad', 'annual')
+    subscription.request('sol@gmail.com', 'getaway', 'annual')
     fireEvent.click(screen.getByRole('button', { name: 'Delete account' }))
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(guestAuth.get()).toBeNull())

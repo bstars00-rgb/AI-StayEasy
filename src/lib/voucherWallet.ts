@@ -27,7 +27,7 @@ import type { PlanId } from './plansI18n'
 /** Days each issued batch is valid; the next batch follows. */
 export const PERIOD_DAYS = 30
 
-/** PROTOTYPE placeholder: vouchers issued per period for each plan. Real numbers are agreed with the hotels and priced later. */
+/** Vouchers issued per period for each plan, shown on the plans page. Still a placeholder: to be confirmed with the owner and agreed with hotels. */
 export const VOUCHERS_PER_PERIOD: Record<PlanId, number> = { getaway: 1, voyager: 2, nomad: 3 }
 
 export interface WalletVoucher {
