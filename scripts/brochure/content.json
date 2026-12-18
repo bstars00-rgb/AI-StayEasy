@@ -35,7 +35,7 @@
         "body": "구독 회원이 파트너 호텔의 특전을 받는 서비스를 준비하고 있습니다. 호텔에 직접 예약하고, 체크인 때 휴대폰으로 바우처를 보여 주는 방식입니다.",
         "flow": ["StayEasy에서 호텔을 고름", "호텔 공식 사이트에서 직접 예약", "체크인 때 휴대폰 바우처 제시", "호텔 직원이 확인하면 특전 적용"],
         "voucher": { "label": "특전 바우처 (예시)", "hotel": "파트너 호텔", "perk": "객실 업그레이드", "status": "사용 가능", "button": "호텔 직원 확인" },
-        "note": "요금과 시작 시점은 정해지는 대로 알려 드립니다."
+        "note": "Getaway는 월 $5이고, 12개월을 한 번에 내면 $45(월 $3.75)입니다. 결제는 아직 연결 전이라 지금은 신청만 받으며, 결제 시작 시점은 정해지는 대로 알려 드립니다."
       }
     },
     "hotel": {
@@ -97,7 +97,7 @@
         "body": "We are preparing a subscription that gives members perks at partner hotels. You book with the hotel directly and show the voucher on your phone at check-in.",
         "flow": ["Pick a hotel on StayEasy", "Book on its official website", "Show the voucher at check-in", "Hotel staff confirm and give the perk"],
         "voucher": { "label": "Perk voucher (sample)", "hotel": "Partner hotel", "perk": "Room upgrade", "status": "Ready to use", "button": "Hotel staff check" },
-        "note": "Price and start date will be announced once they are set."
+        "note": "Getaway costs $5 a month, or $45 for 12 months paid at once ($3.75 a month). Payment is not connected yet, so for now we only take sign-up requests. The start date will be announced once it is set."
       }
     },
     "hotel": {
@@ -159,7 +159,7 @@
         "body": "Chúng tôi đang chuẩn bị gói đăng ký mang đến cho thành viên ưu đãi tại khách sạn đối tác. Bạn đặt trực tiếp với khách sạn và mở voucher trên điện thoại khi nhận phòng.",
         "flow": ["Chọn khách sạn trên StayEasy", "Đặt trên website chính thức", "Đưa voucher khi nhận phòng", "Nhân viên xác nhận và trao ưu đãi"],
         "voucher": { "label": "Voucher ưu đãi (mẫu)", "hotel": "Khách sạn đối tác", "perk": "Nâng hạng phòng", "status": "Dùng được", "button": "Nhân viên xác nhận" },
-        "note": "Giá và thời điểm bắt đầu sẽ được thông báo sau."
+        "note": "Gói Getaway có giá $5/tháng, hoặc $45 cho 12 tháng trả một lần ($3.75/tháng). Thanh toán chưa được kết nối nên hiện chỉ nhận đăng ký; thời điểm bắt đầu thanh toán sẽ được thông báo sau."
       }
     },
     "hotel": {
@@ -221,7 +221,7 @@
         "body": "我们正在筹备订阅服务，让会员在合作酒店享受专属礼遇。向酒店直接预订，入住时用手机出示礼遇券。",
         "flow": ["在 StayEasy 选择酒店", "在酒店官方网站直接预订", "入住时出示手机礼遇券", "酒店员工确认后提供礼遇"],
         "voucher": { "label": "礼遇券（示例）", "hotel": "合作酒店", "perk": "客房升级", "status": "可使用", "button": "酒店员工确认" },
-        "note": "价格和开始时间确定后另行公布。"
+        "note": "Getaway 月费 $5；一次支付 12 个月为 $45（每月 $3.75）。目前尚未接入支付，仅接受申请，开始收费的时间确定后另行公布。"
       }
     },
     "hotel": {
@@ -283,7 +283,7 @@
         "body": "会員が提携ホテルの特典を受けられる定期サービスを準備しています。ホテルに直接予約し、チェックイン時にスマートフォンでバウチャーを提示します。",
         "flow": ["StayEasyでホテルを選ぶ", "公式サイトで直接予約する", "チェックインでバウチャー提示", "スタッフが確認して特典を提供"],
         "voucher": { "label": "特典バウチャー（見本）", "hotel": "提携ホテル", "perk": "客室アップグレード", "status": "利用可能", "button": "スタッフ確認" },
-        "note": "料金と開始時期は決まり次第お知らせします。"
+        "note": "Getawayは月額$5、12か月分を一括で払うと$45（月あたり$3.75）です。決済はまだ接続しておらず、現在はお申し込みのみ受け付けています。決済の開始時期は決まり次第お知らせします。"
       }
     },
     "hotel": {

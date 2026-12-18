@@ -11,6 +11,7 @@ import { vi as viLocale } from '../i18n/locales/vi'
 import { zh } from '../i18n/locales/zh'
 import { ja } from '../i18n/locales/ja'
 import { brochureFile, brochureStrings } from '../lib/brochureI18n'
+import { PLAN_OFFERS } from '../lib/pricing'
 import figures from '../../scripts/brochure/figures.json'
 import content from '../../scripts/brochure/content.json'
 
@@ -43,6 +44,18 @@ describe('company profile figures', () => {
         const names = LOCALES[lang].enums.city as Record<string, string>
         expect((c.name as Record<Lang, string>)[lang], `${c.city} (${lang})`).toBe(names[c.city] ?? c.city)
       }
+    }
+  })
+})
+
+describe('company profile price', () => {
+  it('states the Getaway price the site charges, in every language, and no other amount', () => {
+    const { monthly, annual } = PLAN_OFFERS.getaway
+    const perMonth = (annual as number) / 12
+    for (const lang of CODES) {
+      const note = (content as Record<Lang, { traveller: { member: { note: string } } }>)[lang].traveller.member.note
+      const amounts = (note.match(/\$\d+(?:\.\d+)?/g) ?? []).sort()
+      expect(amounts, lang).toEqual([`$${monthly}`, `$${annual}`, `$${perMonth}`].sort())
     }
   })
 })

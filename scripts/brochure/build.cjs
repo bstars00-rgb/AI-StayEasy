@@ -152,7 +152,7 @@ async function build(lang) {
     k.text(m.voucher.status, { x: vx + 0.6, y: 8.82, w: vw - 1.2, h: 0.32, fontSize: 9.5, bold: true, color: DEEP, align: 'center', valign: 'middle', objectName: 'Voucher status text' })
     k.box(vx + 0.25, 9.35, vw - 0.5, 0.44, INK, 'Voucher button', 0.18)
     k.text(m.voucher.button, { x: vx + 0.25, y: 9.35, w: vw - 0.5, h: 0.44, fontSize: 10, bold: true, color: WHITE, align: 'center', valign: 'middle', objectName: 'Voucher button text' })
-    k.text(m.note, { x: L + 0.25, y: 10.36, w: 6.65, h: 0.3, fontSize: 9.5, color: DEEP, bold: true, objectName: 'Member note' })
+    k.text(m.note, { x: L + 0.25, y: 10.2, w: 6.65, h: 0.5, fontSize: 9.5, color: DEEP, bold: true, objectName: 'Member note' })
   }
 
   // ---- 4. hotels -------------------------------------------------------------------------------------
